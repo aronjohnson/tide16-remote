@@ -84,7 +84,7 @@ Pull requests welcome, especially from people who know what they're doing — ad
 
 This is free and always will be. If it saved you the trouble of building your own, and you'd like to say thanks, a coffee is appreciated but never expected:
 
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/YOUR_KOFI_HANDLE)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/rocketale)
 
 ## License
 
