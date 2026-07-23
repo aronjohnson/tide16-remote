@@ -5,8 +5,10 @@ A lightweight, self-hosted web app for controlling a [miniDSP Tide16](https://ww
 No app store, no account, no cloud dependency. It's six static files talking directly to your Tide16 over your local network. "Add to Home Screen" on your phone and it behaves like a real app.
 
 <p>
-  <img src="docs/screenshot-control.png" height="500" alt="Control page">
-  <img src="docs/screenshot-status.png" height="500" alt="Status page">
+  <img src="docs/screenshot-control.png" height="1315" alt="Control page">
+</p>
+<p>
+  <img src="docs/screenshot-status.png" height="2000" alt="Status page">
 </p>
 
 ## Why this exists
