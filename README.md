@@ -9,7 +9,7 @@ No app store, no account, no cloud dependency. It's six static files talking dir
 
 ## Why this exists
 
-The Tide16's WebSocket API (port 5555) is genuinely capable — presets, scenes, real-time volume/mute, per-channel metering, Dirac state, Bluetooth, speaker config, and a full notification stream for staying in sync. But there's no first-party mobile control surface for it yet, and a lot of the community's momentum has gone toward Home Assistant integrations, which are great but are a heavier lift if you just want a fast, dedicated remote on your phone.
+The Tide16's WebSocket API (port 5555) is genuinely capable — presets, scenes, real-time volume/mute, per-channel metering, Dirac state, Bluetooth, speaker config, and a full notification stream for staying in sync. But there's no first-party mobile control surface for it yet, and a lot of the community's momentum has gone toward Home Assistant integrations, which are great but can be a heavier lift if you just want a fast, dedicated remote on your phone.
 
 This is the "I just want buttons that work" version. If you're already deep into Home Assistant, this project's `tide.js` client is also a reasonably clean reference for the API's request/response/notification shape if you're rolling your own integration.
 
@@ -80,7 +80,7 @@ Pull requests welcome, especially from people who know what they're doing — ad
 
 This is free and always will be. If it saved you the trouble of building your own, and you'd like to say thanks, a coffee is appreciated but never expected:
 
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/rocketale)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/YOUR_KOFI_HANDLE)
 
 ## License
 
