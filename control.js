@@ -221,7 +221,16 @@
   function paintMeter(outArr) {
     ensureMeterBars(outArr.length);
     outArr.forEach((c, i) => {
-      const pct = Math.max(4, Math.min(100, c.val * 100));
+      // c.val is linear RMS amplitude (0.0–1.0 full scale). Measured real
+      // program material on this unit runs roughly -55 to -80dB even on
+      // active channels, so the floor needs to sit well below typical
+      // "textbook" VU conventions. -80dB floor + cube-root curve keeps
+      // normal content clearly visible while still reserving headroom
+      // near 100% for genuinely loud peaks.
+      const db = c.val > 0 ? 20 * Math.log10(c.val) : -100;
+      const floor = -80;
+      const raw = Math.max(0, Math.min(1, (db + Math.abs(floor)) / Math.abs(floor)));
+      const pct = Math.max(2, Math.min(100, Math.pow(raw, 1 / 3) * 100));
       if (meterBars[i]) meterBars[i].style.height = pct + "%";
     });
   }
