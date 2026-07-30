@@ -208,4 +208,28 @@
     });
   }
   global.tide16WireHostDrawer = wireHostDrawer;
+
+  /* ---------- theme toggle (shared, persisted) ---------- */
+  function applyStoredTheme() {
+    const saved = localStorage.getItem("tide16_theme");
+    if (saved === "light") document.documentElement.setAttribute("data-theme", "light");
+  }
+  function wireThemeToggle() {
+    document.addEventListener("DOMContentLoaded", () => {
+      applyStoredTheme();
+      const btn = document.getElementById("themeBtn");
+      if (!btn) return;
+      btn.addEventListener("click", () => {
+        const isLight = document.documentElement.getAttribute("data-theme") === "light";
+        if (isLight) {
+          document.documentElement.removeAttribute("data-theme");
+          localStorage.setItem("tide16_theme", "dark");
+        } else {
+          document.documentElement.setAttribute("data-theme", "light");
+          localStorage.setItem("tide16_theme", "light");
+        }
+      });
+    });
+  }
+  global.tide16WireThemeToggle = wireThemeToggle;
 })(window);

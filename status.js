@@ -112,6 +112,8 @@
       el("stDiracEnabled").replaceWith(labelledYn("stDiracEnabled", data.enabled));
       el("stDiracGain").replaceWith(labelledYn("stDiracGain", data.gain));
       el("stDiracDelay").replaceWith(labelledYn("stDiracDelay", data.delay));
+      const note = el("stDiracNote");
+      if (note) note.hidden = !!data.enabled;
     } catch (e) {}
     try {
       const m = await tide.getDiracMeasuringMode();
@@ -143,20 +145,32 @@
       table.innerHTML = "";
       const spkData = speakers.data || {};
       const nameData = names.data || {};
-      Object.keys(spkData).forEach((portNum) => {
+      // The API only reports ports that are actively assigned a speaker
+      // role — it silently omits anything off/unassigned. Render all 16
+      // physical outputs explicitly so an inactive channel (e.g. one half
+      // of a dual-preset setup like R900 vs LS60W on shared FL/FR roles)
+      // is visibly confirmed OFF rather than just missing from the list.
+      for (let i = 1; i <= 16; i++) {
+        const portNum = String(i);
         const row = document.createElement("div");
         row.className = "port-row";
         const pn = document.createElement("span");
         pn.className = "pn";
         pn.textContent = "OUT " + portNum.padStart(2, "0");
         const pv = document.createElement("span");
-        pv.className = "pv";
-        const custom = nameData[portNum];
-        pv.textContent = spkData[portNum] + (custom ? `  (${custom})` : "");
+        const assigned = spkData[portNum];
+        if (assigned) {
+          pv.className = "pv";
+          const custom = nameData[portNum];
+          pv.textContent = assigned + (custom ? `  (${custom})` : "");
+        } else {
+          pv.className = "pv pv-off";
+          pv.textContent = "OFF / unassigned";
+        }
         row.appendChild(pn);
         row.appendChild(pv);
         table.appendChild(row);
-      });
+      }
     } catch (e) {}
   }
 
@@ -191,8 +205,17 @@
     el("stBtPaired").replaceWith(labelledYn("stBtPaired", data.paired));
     const music = data.music || {};
     el("stBtPlaying").replaceWith(labelledYn("stBtPlaying", music.playing));
-    setKV("stBtTitle", music.title);
-    setKV("stBtArtist", music.artist);
+    // The Tide16 has been observed to leave stale title/artist data in place
+    // even after playback stops (playing: false). Don't trust the API to
+    // have cleared these — clear them ourselves when not playing so the
+    // display doesn't show a "ghost" of the last track indefinitely.
+    if (music.playing) {
+      setKV("stBtTitle", music.title);
+      setKV("stBtArtist", music.artist);
+    } else {
+      setKV("stBtTitle", "—");
+      setKV("stBtArtist", "—");
+    }
   }
 
   async function loadBluetooth() {
@@ -251,5 +274,6 @@
   }
 
   tide16WireHostDrawer(tide);
+  tide16WireThemeToggle();
   tide.connect();
 })();

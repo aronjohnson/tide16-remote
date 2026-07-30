@@ -1,14 +1,16 @@
 # Tide16 Remote
 
-A lightweight, self-hosted web app for controlling a [miniDSP Tide16](https://www.minidsp.com/products/ht-series/tide16) from your phone — presets, scenes, sources, volume, mute, Dirac Live toggles, Bluetooth pairing, and live output metering — plus a full diagnostic **Status** page that exercises just about every read endpoint the Tide16's [WebSocket API](https://docs.minidsp.com/product-manuals/tide16/websocket-api/index.html) exposes.
+A lightweight, self-hosted web app for controlling a [miniDSP Tide16](https://www.minidsp.com/products/tide-series/tide16) from your phone — presets, scenes, sources, volume, mute, Dirac Live toggles, Bluetooth pairing, and live output metering — plus a full diagnostic **Status** page that exercises just about every read endpoint the Tide16's [WebSocket API](https://docs.minidsp.com/product-manuals/tide16/websocket-api/index.html) exposes.
 
 No app store, no account, no cloud dependency. It's six static files talking directly to your Tide16 over your local network. "Add to Home Screen" on your phone and it behaves like a real app.
 
 <p>
-  <img src="docs/screenshot-control.png" height="1315" alt="Control page">
+  <img src="docs/screenshot-control.png" height="1000" alt="Control page — dark theme">
+  <img src="docs/screenshot-status.png" height="1000" alt="Status page — dark theme">
 </p>
 <p>
-  <img src="docs/screenshot-status.png" height="2000" alt="Status page">
+  <img src="docs/screenshot-control-light.png" height="1000" alt="Control page — light theme">
+  <img src="docs/screenshot-status-light.png" height="1000" alt="Status page — light theme">
 </p>
 
 ## Why this exists
@@ -22,22 +24,33 @@ This is the "I just want buttons that work" version. If you're already deep into
 **Control page**
 - Recall any preset or scene
 - Switch input source directly
-- Volume slider (dB) + mute, live-synced both directions
+- Volume slider (dB) + mute, live-synced both directions, with a live-updating readout while dragging and +/− buttons for 0.5dB nudges
+- Step through Dirac Live filter slots directly
 - Toggle Dirac Live processing, gain correction, and delay correction independently
 - Bluetooth pairing mode
 - Reboot / shutdown
-- Live output level meter
+- Live output level meter, calibrated against real measured program material (not a generic assumption — see the code comments in `control.js` if you're curious why the floor/curve values look unusual)
+- Light/dark theme toggle (persists across visits)
+- Responsive layout — usable on phone, tablet, or desktop browser
 
 **Status page**
 - Coordinator state, wired IP
 - Full stream/decoder properties (format, channel config, sample rate, speaker map)
 - Dirac Live state including active measurement mode
-- Complete output port → speaker mapping, including your custom port names
+- All 16 physical outputs listed, including which are off/unassigned — not just the ones currently in use — with your custom port names shown for active ones
 - Live per-output dB metering grid
 - Bluetooth track info
 - A raw, scrolling log of every notification the Tide16 broadcasts — useful for seeing exactly what's firing when you're debugging your own automation
 
 Everything updates live via the API's notification stream rather than polling, so changes made on the unit itself (or from Device Console, or from another instance of this app) show up immediately.
+
+### Known Tide16 quirks this app works around
+
+A few things below are Tide16/Device Console behaviors, not bugs in this app — noted here so they're not confusing, and because they might be useful data points if you're troubleshooting the same thing on your own unit:
+
+- **`SRC Format` can get stuck** on some units, frozen on whatever format first matched it regardless of what's actually playing, while `Decoder Type` keeps updating correctly. The Control page detects this automatically (by watching whether `SRC Format` ever actually changes) and falls back to `Decoder Type` if so — the choice persists across reloads once detected. Confirmed present on Device Console 1.2.4 as well, so it looks like a firmware-level issue, not a Device Console regression. MiniDSP's own team offered an unconfirmed theory on the forum: the decoder block may retain the "last known" bitstream state when the source switches to PCM, since the decoder isn't actively invoked for that case — plausible, but explicitly framed as a guess pending a formal support ticket. Will update this note once there's a confirmed answer.
+- **Bluetooth Title/Artist can go stale** — the Tide16 doesn't appear to clear these fields on its own end when playback stops or a track changes without an explicit pause→resume cycle. This app clears the display when `Playing` reports `NO`, which is more honest than showing a frozen "now playing," but it can't fully replicate the Tide16's own internal refresh behavior.
+- **Gain Corr / Delay Corr can show as active** even when Dirac Processing itself is off and no ms value is present. Toggling them in this state may have no real effect on the unit. Both pages now show a visible note explaining this whenever Processing is off, rather than just a misleading plain "ON."
 
 ## A note on how this was built
 
@@ -64,7 +77,9 @@ If you're comfortable reading through `tide.js`, `control.js`, and `status.js` y
 5. Tap the ⚙ icon and set your Tide16's hostname or IP (defaults to `minidsp-tide.local`).
 6. Optional: Safari/Chrome → Share → **Add to Home Screen** for an app-like icon.
 
-For a permanent, always-on setup (survives reboots, no terminal window needed), see [`docs/persistent-hosting.md`](docs/persistent-hosting.md) — it walks through running this as a background service on macOS via `launchd`, including a real gotcha around macOS's protected folders (Desktop/Documents/Downloads) that will silently break this if you're not aware of it.
+For a permanent, always-on setup (survives reboots, no terminal window needed), see [`docs/persistent-hosting.md`](docs/persistent-hosting.md) — it walks through running this as a background service on macOS via `launchd` or Linux/Pi via `systemd`, including a real gotcha around macOS's protected folders (Desktop/Documents/Downloads) that will silently break this if you're not aware of it. There's also a no-Terminal-required option using an iPad or iPhone, courtesy of a community member.
+
+**Updating an existing install:** since this is just static files served from a folder, updating means replacing the files and reloading — but browsers cache HTML/CSS/JS aggressively. If something looks off after an update (missing features, styling that doesn't match the screenshots), do a hard refresh (Cmd+Option+R in Safari on Mac, or fully close and reopen the tab on mobile) before assuming something's broken — stale cache is the most common cause.
 
 ## How it talks to the Tide16
 
@@ -74,7 +89,36 @@ Full protocol docs: [docs.minidsp.com — Tide16 WebSocket API](https://docs.min
 
 ## Compatibility
 
-Built and tested against Tide16 running Rev 1.13.4+ (main branch) and 1.2.4 Device Console. The WebSocket API itself is documented as stable across recent firmware; if you find an endpoint that's changed shape, please open an issue.
+Built and tested against **Device Console 1.2.4 through 1.2.5 beta1, and Tide16 firmware 1.13.4 through 1.14.8 Beta.** Note that this includes beta builds — that's a statement of what's been verified, not a recommendation to run beta firmware yourself. Stable, non-beta releases are the safer choice for most people, and this app should work the same against those. Several of the quirk workarounds documented above (SRC Format staleness, Dirac Gain/Delay Corr reporting) were specifically observed and tested on these beta builds — if MiniDSP changes this behavior in a future release, this app's workarounds may need to be revisited, and some of them might no longer apply. The core WebSocket API itself is documented as stable, but given this project tracks beta firmware closely, treat anything beta-specific here as subject to change.
+
+## Feedback & Issues
+
+Found a bug, have a feature request, or something look off? Please [open an issue on GitHub](https://github.com/rocketale-1/tide16-remote/issues) rather than emailing — it's public, searchable, and means the answer helps the next person who hits the same thing, not just you.
+
+## Changelog
+
+**v1.1.0**
+- Light/dark theme toggle, persisted across visits, with contrast tuned for bright rooms
+- Responsive desktop layout (wider card-style view above ~900px viewport width)
+- Sticky header — brand, connection status, theme toggle, and tabs stay visible while scrolling
+- Volume slider readout now updates live while dragging, not just on release; added +/− nudge buttons
+- Recalibrated the output level meter against real measured signal levels rather than a generic dB-to-percent assumption — normal program material should now visibly track closer to what the Tide16's own front panel shows
+- New Filter Slot control on the Control page — step through Dirac Live filter slots directly, no need to open Device Console
+- Dirac Processing/Gain/Delay buttons now show their actual state (`PROCESSING: ON` / `: OFF`) instead of relying on color alone
+- Status page now lists all 16 physical outputs, explicitly marking any that are off/unassigned — useful for confirming a multi-preset setup (e.g. switching which speaker pair is mapped to FL/FR) is wired the way you expect
+- `SRC Format` staleness auto-detection: falls back to `Decoder Type` if `SRC Format` is observed stuck across genuinely different content, persisted per-browser so it doesn't have to re-learn this on every reload
+- Bluetooth Title/Artist now clears on the Control/Status pages when `Playing` is `NO`, instead of showing indefinitely stale metadata
+- Gain Corr / Delay Corr now visibly flagged when Dirac Processing is off, since their reported state may not be reliable in that condition
+- Section title labels reworked for clearer visual separation from the content below them
+- Small hint text added under Presets and Scenes when empty, explaining how to add more
+- Volume +/− nudge buttons now move in 0.5dB steps, matching the slider's own precision and the Tide16's actual granularity (previously moved in whole 1dB steps)
+- Fixed the Decoder field on the Control page truncating long format strings (e.g. "Dolby Digital Plus with Dolby Atmos") — it now gets more of the row's width and wraps onto a second line instead of cutting off
+- Feedback link (GitHub Issues) and Ko-fi link added to the footer, with a matching separator dot for visual consistency with the left side
+- Fixed a bug where the light theme wasn't actually changing the main background (a leftover hardcoded color from before the theme system existed)
+
+**v1.0.0 — Initial release**
+- Control page: presets, scenes, source switching, volume/mute, Dirac toggles, Bluetooth pairing, reboot/shutdown, live output meter
+- Status page: full stream/decoder/Dirac/speaker/Bluetooth telemetry, live per-output metering, raw notification log
 
 ## Contributing
 

@@ -33,6 +33,26 @@
   --gap: 14px;
 }
 
+[data-theme="light"] {
+  --chassis: #eeece7;
+  --panel: #e4e1da;
+  --panel-raised: #d9d5cc;
+  --line: #c7c2b6;
+  --line-bright: #a8a293;
+
+  --metal: #4a4638;
+  --metal-dim: #4f4a3d;
+  --paper: #201d16;
+
+  --amber: #b5742a;
+  --amber-dim: #dcc191;
+  --cyan: #2f7686;
+  --cyan-dim: #a8cdd4;
+  --red: #a83f3f;
+  --red-dim: #e0b8b8;
+  --green: #3f7d3f;
+}
+
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
 html, body {
@@ -55,9 +75,42 @@ html, body {
   display: flex;
   flex-direction: column;
   background:
-    linear-gradient(180deg, #131316 0%, #0d0d0f 40px, #0d0d0f 100%);
+    linear-gradient(180deg, var(--panel) 0%, var(--chassis) 40px, var(--chassis) 100%);
   border-left: 1px solid var(--line);
   border-right: 1px solid var(--line);
+}
+
+/* Desktop / wide viewport: give the layout more breathing room instead of
+   staying locked to a phone-width column. Button grids go to 3 columns,
+   the shell gets a visible edge and centers with margin instead of
+   stretching edge-to-edge. */
+@media (min-width: 900px) {
+  body { padding: 32px 0; }
+  .chassis {
+    max-width: 760px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    min-height: auto;
+  }
+  .btn-grid { grid-template-columns: repeat(3, 1fr); }
+  .meter-table { grid-template-columns: repeat(6, 1fr); }
+  .panel { padding: 4px 28px 32px; }
+}
+
+/* ===== STICKY TOP (header + tabbar stay visible while scrolling) ===== */
+.sticky-top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--chassis);
+  border-bottom: 1px solid var(--line);
+}
+@media (min-width: 900px) {
+  .sticky-top {
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+  }
 }
 
 /* ===== HEADER ===== */
@@ -185,10 +238,13 @@ html, body {
 .field-label {
   display: block;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  color: var(--metal-dim);
-  margin-bottom: 10px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--amber);
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
 }
 
 /* ===== NOW PLAYING ===== */
@@ -199,7 +255,14 @@ html, body {
 }
 .strip-row:last-child { margin-bottom: 0; }
 .field { flex: 1; min-width: 0; }
-.field .field-label { margin-bottom: 3px; }
+.field .field-label {
+  margin-bottom: 3px;
+  padding-bottom: 0;
+  border-bottom: none;
+  font-size: 9px;
+  font-weight: 400;
+  color: var(--metal-dim);
+}
 .field-value {
   display: block;
   font-family: 'JetBrains Mono', monospace;
@@ -210,7 +273,15 @@ html, body {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.field-value.small { font-size: 12px; color: var(--cyan); font-weight: 400; }
+.field-value.small {
+  font-size: 12px;
+  color: var(--cyan);
+  font-weight: 400;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.3;
+}
 
 /* ===== METER ===== */
 .meter-rack {
@@ -269,6 +340,29 @@ html, body {
 }
 .mute-glyph { font-size: 13px; }
 
+.vol-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.vol-nudge-btn {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--panel-raised);
+  border: 1px solid var(--line-bright);
+  color: var(--paper);
+  font-size: 18px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.vol-nudge-btn:active {
+  border-color: var(--amber);
+  color: var(--amber);
+}
 .vol-slider {
   -webkit-appearance: none;
   width: 100%;
@@ -348,6 +442,51 @@ html, body {
 .pill-btn.wide { grid-column: 1 / -1; }
 
 /* ===== DIRAC TOGGLES ===== */
+.slot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.slot-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--metal-dim);
+}
+.slot-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.slot-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--panel-raised);
+  border: 1px solid var(--line-bright);
+  color: var(--paper);
+  font-size: 15px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.slot-btn:active {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+.slot-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--amber);
+  min-width: 20px;
+  text-align: center;
+}
+
 .dirac-row { display: flex; gap: 8px; }
 .toggle-btn {
   flex: 1;
@@ -365,6 +504,49 @@ html, body {
   background: var(--cyan);
   border-color: var(--cyan);
   font-weight: 700;
+}
+.toggle-btn.on.uncertain {
+  /* Clearly visible in both themes: solid amber border + striped fill,
+     signaling "reported ON but status may not be reliable right now" —
+     distinct enough to notice without a tooltip, which doesn't work on
+     touch devices anyway. */
+  background: repeating-linear-gradient(
+    45deg,
+    var(--cyan-dim),
+    var(--cyan-dim) 6px,
+    var(--panel-raised) 6px,
+    var(--panel-raised) 12px
+  );
+  border: 2px solid var(--amber);
+  color: var(--paper);
+}
+.hint-note {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11.5px;
+  color: var(--metal-dim);
+  margin: 8px 2px 0;
+  text-wrap: pretty;
+}
+.empty-note {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px;
+  color: var(--metal);
+  padding: 10px 4px;
+  margin: 0;
+  text-wrap: pretty;
+}
+.dirac-note {
+  margin-top: 10px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--amber);
+  background: rgba(232, 163, 61, 0.1);
+  border-left: 3px solid var(--amber);
+  padding: 8px 12px 8px 10px;
+  border-radius: 2px;
+  text-wrap: pretty;
+  word-spacing: -0.02em;
 }
 
 /* ===== BLUETOOTH ===== */
@@ -421,9 +603,36 @@ html, body {
   letter-spacing: 0.08em;
   color: var(--metal-dim);
   display: flex;
-  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 8px;
+  column-gap: 6px;
 }
-.dot-sep { opacity: 0.5; }
+.dot-sep { opacity: 0.5; white-space: nowrap; }
+.footer-link {
+  margin-left: auto;
+  color: var(--metal-dim);
+  text-decoration: none;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+  white-space: nowrap;
+}
+.footer-link:active { opacity: 1; color: var(--paper); }
+.kofi-link {
+  color: var(--metal-dim);
+  text-decoration: none;
+  letter-spacing: 0.08em;
+  opacity: 0.75;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.kofi-link:active {
+  opacity: 1;
+  border-color: var(--amber);
+  color: var(--amber);
+}
 
 /* ===== TOAST ===== */
 .toast {
@@ -500,6 +709,7 @@ html, body {
 }
 .port-row .pn { color: var(--metal-dim); width: 24px; flex-shrink: 0; }
 .port-row .pv { color: var(--paper); }
+.port-row .pv-off { color: var(--metal-dim); font-style: italic; opacity: 0.7; }
 
 /* ===== METER TABLE (status page) ===== */
 .meter-table {

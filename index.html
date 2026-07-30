@@ -13,32 +13,35 @@
 
 <div class="chassis">
 
-  <!-- ===== HEADER / CONNECTION STRIP ===== -->
-  <header class="rack-header">
-    <div class="brand">
-      <span class="brand-mark">◈</span>
-      <span class="brand-name">TIDE16</span>
-    </div>
-    <div class="conn-block">
-      <span class="conn-dot" id="connDot"></span>
-      <span class="conn-label" id="connLabel">CONNECTING</span>
-      <button class="gear-btn" id="gearBtn" aria-label="Connection settings">⚙</button>
-    </div>
-  </header>
+  <div class="sticky-top">
+    <!-- ===== HEADER / CONNECTION STRIP ===== -->
+    <header class="rack-header">
+      <div class="brand">
+        <span class="brand-mark">◈</span>
+        <span class="brand-name">TIDE16 — REMOTE</span>
+      </div>
+      <div class="conn-block">
+        <span class="conn-dot" id="connDot"></span>
+        <span class="conn-label" id="connLabel">CONNECTING</span>
+        <button class="gear-btn" id="themeBtn" aria-label="Toggle light/dark theme">◐</button>
+        <button class="gear-btn" id="gearBtn" aria-label="Connection settings">⚙</button>
+      </div>
+    </header>
 
-  <div class="host-drawer" id="hostDrawer">
-    <label class="host-label" for="hostInput">TIDE16 ADDRESS</label>
-    <div class="host-row">
-      <input type="text" id="hostInput" class="host-input" placeholder="minidsp-tide.local" autocapitalize="off" autocorrect="off" spellcheck="false">
-      <button class="host-save" id="hostSave">SET</button>
+    <div class="host-drawer" id="hostDrawer">
+      <label class="host-label" for="hostInput">TIDE16 ADDRESS</label>
+      <div class="host-row">
+        <input type="text" id="hostInput" class="host-input" placeholder="minidsp-tide.local" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button class="host-save" id="hostSave">SET</button>
+      </div>
+      <p class="host-hint">Hostname or IP of the Tide16 on your network. Default: minidsp-tide.local</p>
     </div>
-    <p class="host-hint">Hostname or IP of the Tide16 on your network. Default: minidsp-tide.local</p>
+
+    <nav class="tabbar">
+      <a href="index.html" class="tab active">CONTROL</a>
+      <a href="status.html" class="tab">STATUS</a>
+    </nav>
   </div>
-
-  <nav class="tabbar">
-    <a href="index.html" class="tab active">CONTROL</a>
-    <a href="status.html" class="tab">STATUS</a>
-  </nav>
 
   <main class="panel">
 
@@ -54,12 +57,12 @@
           <span class="field-value" id="nowPreset">—</span>
         </div>
       </div>
-      <div class="strip-row">
-        <div class="field">
+      <div class="strip-row strip-row-decoder">
+        <div class="field field-decoder">
           <span class="field-label">DECODER</span>
           <span class="field-value small" id="nowDecoder">—</span>
         </div>
-        <div class="field">
+        <div class="field field-dirac">
           <span class="field-label">DIRAC</span>
           <span class="field-value small" id="nowDirac">—</span>
         </div>
@@ -80,8 +83,12 @@
           <span class="mute-glyph">⏻</span> MUTE
         </button>
       </div>
-      <input type="range" id="volSlider" class="vol-slider"
-             min="-60" max="0" step="0.5" value="-30">
+      <div class="vol-slider-row">
+        <button class="vol-nudge-btn" id="volDownBtn" aria-label="Volume down">−</button>
+        <input type="range" id="volSlider" class="vol-slider"
+               min="-60" max="0" step="0.5" value="-30">
+        <button class="vol-nudge-btn" id="volUpBtn" aria-label="Volume up">+</button>
+      </div>
       <div class="vol-ticks">
         <span>−60</span><span>−45</span><span>−30</span><span>−15</span><span>0 dB</span>
       </div>
@@ -97,6 +104,7 @@
     <section class="strip">
       <span class="field-label">PRESETS</span>
       <div class="btn-grid" id="presetGrid"><!-- injected --></div>
+      <p class="hint-note">More presets will appear here as you add them in Device Console.</p>
     </section>
 
     <!-- ===== SCENES ===== -->
@@ -108,11 +116,22 @@
     <!-- ===== DIRAC ===== -->
     <section class="strip">
       <span class="field-label">DIRAC LIVE</span>
-      <div class="dirac-row">
-        <button class="toggle-btn" id="diracEnabled" data-key="enabled">PROCESSING</button>
-        <button class="toggle-btn" id="diracGain" data-key="gain">GAIN</button>
-        <button class="toggle-btn" id="diracDelay" data-key="delay">DELAY</button>
+      <div class="slot-row">
+        <span class="slot-label">FILTER SLOT</span>
+        <div class="slot-control">
+          <button class="slot-btn" id="slotDownBtn" aria-label="Previous filter slot">‹</button>
+          <span class="slot-value" id="slotValue">—</span>
+          <button class="slot-btn" id="slotUpBtn" aria-label="Next filter slot">›</button>
+        </div>
       </div>
+      <div class="dirac-row">
+        <button class="toggle-btn" id="diracEnabled" data-key="enabled">PROCESSING: —</button>
+        <button class="toggle-btn" id="diracGain" data-key="gain">GAIN: —</button>
+        <button class="toggle-btn" id="diracDelay" data-key="delay">DELAY: —</button>
+      </div>
+      <p class="dirac-note" id="diracNote" hidden>
+        Gain/Delay Corr status may be unreliable while Processing is off — try enabling Processing first if toggling has no effect.
+      </p>
     </section>
 
     <!-- ===== BLUETOOTH ===== -->
@@ -140,6 +159,9 @@
     <span id="ipLabel">—</span>
     <span class="dot-sep">·</span>
     <span id="statusLabel">—</span>
+    <a href="https://github.com/rocketale-1/tide16-remote/issues" target="_blank" rel="noopener" class="footer-link">FEEDBACK</a>
+    <span class="dot-sep">·</span>
+    <a href="https://ko-fi.com/rocketale" target="_blank" rel="noopener" class="kofi-link">☕ BUY ME A KO-FI</a>
   </footer>
 
 </div>

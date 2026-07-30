@@ -102,7 +102,15 @@
   function renderSceneGrid(scenes) {
     const grid = el("sceneGrid");
     grid.innerHTML = "";
-    Object.keys(scenes).forEach((key) => {
+    const keys = Object.keys(scenes);
+    if (keys.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "empty-note";
+      empty.textContent = "No scenes yet — add one in Device Console.";
+      grid.appendChild(empty);
+      return;
+    }
+    keys.forEach((key) => {
       const scene = scenes[key];
       const btn = document.createElement("button");
       btn.className = "pill-btn";
@@ -125,23 +133,51 @@
   const volSlider = el("volSlider");
   const volDbReadout = el("volDbReadout");
   const muteBtn = el("muteBtn");
+  const volDownBtn = el("volDownBtn");
+  const volUpBtn = el("volUpBtn");
   let sliderDragging = false;
+  let sendDebounceTimer = null;
 
   function paintVolume(db) {
     volDbReadout.textContent = (db <= -60 ? "-∞" : db.toFixed(1)) + " dB";
     if (!sliderDragging) volSlider.value = String(db);
   }
 
-  volSlider.addEventListener("input", () => { sliderDragging = true; });
-  volSlider.addEventListener("change", async () => {
-    const val = parseFloat(volSlider.value);
+  async function sendVolume(val) {
     try {
       await tide.setVolumeDb(val);
     } catch (e) {
       toast("Volume set failed", true);
     }
+  }
+
+  // Update the readout immediately as the slider moves, and send the new
+  // value with a short debounce so we're not flooding the API on every
+  // pixel of drag movement, but the number on screen never lags behind
+  // the thumb position.
+  volSlider.addEventListener("input", () => {
+    sliderDragging = true;
+    const val = parseFloat(volSlider.value);
+    volDbReadout.textContent = (val <= -60 ? "-∞" : val.toFixed(1)) + " dB";
+    clearTimeout(sendDebounceTimer);
+    sendDebounceTimer = setTimeout(() => sendVolume(val), 120);
+  });
+  volSlider.addEventListener("change", async () => {
+    const val = parseFloat(volSlider.value);
+    clearTimeout(sendDebounceTimer);
+    await sendVolume(val);
     sliderDragging = false;
   });
+
+  function nudgeVolume(deltaDb) {
+    const current = parseFloat(volSlider.value);
+    const next = Math.max(-60, Math.min(0, current + deltaDb));
+    volSlider.value = String(next);
+    volDbReadout.textContent = (next <= -60 ? "-∞" : next.toFixed(1)) + " dB";
+    sendVolume(next);
+  }
+  if (volDownBtn) volDownBtn.addEventListener("click", () => nudgeVolume(-0.5));
+  if (volUpBtn) volUpBtn.addEventListener("click", () => nudgeVolume(0.5));
 
   muteBtn.addEventListener("click", async () => {
     const pressed = muteBtn.getAttribute("aria-pressed") === "true";
@@ -159,11 +195,35 @@
     gain: el("diracGain"),
     delay: el("diracDelay"),
   };
+  const diracLabels = {
+    enabled: "PROCESSING",
+    gain: "GAIN",
+    delay: "DELAY",
+  };
+
+  let currentSlot = null;
+  const slotValueEl = el("slotValue");
+  const slotDownBtn = el("slotDownBtn");
+  const slotUpBtn = el("slotUpBtn");
 
   function paintDirac(state) {
+    const processingOn = !!state.enabled;
     Object.keys(diracButtons).forEach((k) => {
-      diracButtons[k].classList.toggle("on", !!state[k]);
+      const btn = diracButtons[k];
+      const isOn = !!state[k];
+      btn.classList.toggle("on", isOn);
+      btn.textContent = `${diracLabels[k]}: ${isOn ? "ON" : "OFF"}`;
+      if (k !== "enabled") {
+        btn.classList.toggle("uncertain", !processingOn);
+      }
     });
+    const note = el("diracNote");
+    if (note) note.hidden = processingOn;
+
+    if (typeof state.selected_slot === "number") {
+      currentSlot = state.selected_slot;
+      if (slotValueEl) slotValueEl.textContent = String(currentSlot);
+    }
   }
 
   Object.keys(diracButtons).forEach((k) => {
@@ -176,6 +236,25 @@
       }
     });
   });
+
+  async function changeSlot(delta) {
+    if (currentSlot === null) {
+      toast("Filter slot not known yet", true);
+      return;
+    }
+    // No confirmed max slot count from the API — clamp only at 0 so this
+    // works regardless of how many slots a given Tide16 actually has.
+    // If the unit rejects an out-of-range slot it'll just report back its
+    // real current slot on the next update, which we'll reflect here.
+    const next = Math.max(0, currentSlot + delta);
+    try {
+      await tide.setDiracState({ selected_slot: next });
+    } catch (e) {
+      toast("Failed to change filter slot", true);
+    }
+  }
+  if (slotDownBtn) slotDownBtn.addEventListener("click", () => changeSlot(-1));
+  if (slotUpBtn) slotUpBtn.addEventListener("click", () => changeSlot(1));
 
   /* ---------- bluetooth ---------- */
 
@@ -248,9 +327,52 @@
     el("nowPreset").textContent = name || ("#" + index);
   }
 
+  // Self-detecting staleness check for decoder_stream_src_format.
+  // Some units have been observed with this field stuck on one value across
+  // genuinely different content, while decoder_type keeps updating correctly.
+  // Track whether src_format is actually changing when decoder_type changes —
+  // if frozen across a few consecutive real changes, fall back to decoder_type
+  // for this unit going forward. Persisted in localStorage so the detection
+  // doesn't have to be re-learned on every page reload.
+  let srcFormatHistory = []; // { decoderType, srcFormat }
+  let srcFormatDeemedStale = localStorage.getItem("tide16_srcfmt_stale") === "true";
+  const STALE_CHECK_WINDOW = 3;
+
   function paintStream(props) {
-    const fmt = props.decoder_stream_src_format || props.decoder_type || "—";
-    el("nowDecoder").textContent = fmt || "—";
+    const decoderType = props.decoder_type || "";
+    const srcFormat = props.decoder_stream_src_format || "";
+
+    // The Tide16 fires frequent stream_changes notifications with blank
+    // decoderType/srcFormat interleaved between real ones (buffering,
+    // source switching, idle polling). Ignore blank values entirely for
+    // staleness tracking — only genuine, non-empty decoder readings count
+    // toward the history window, so a blip doesn't reset or corrupt it.
+    if (!srcFormatDeemedStale && decoderType) {
+      const last = srcFormatHistory[srcFormatHistory.length - 1];
+      if (!last || last.decoderType !== decoderType) {
+        srcFormatHistory.push({ decoderType, srcFormat });
+        if (srcFormatHistory.length > STALE_CHECK_WINDOW) srcFormatHistory.shift();
+
+        if (srcFormatHistory.length === STALE_CHECK_WINDOW) {
+          const distinctDecoderTypes = new Set(srcFormatHistory.map(h => h.decoderType)).size;
+          const distinctSrcFormats = new Set(srcFormatHistory.map(h => h.srcFormat)).size;
+          // decoder_type genuinely changed across the window, but src_format
+          // never did — that's the staleness signature.
+          if (distinctDecoderTypes === STALE_CHECK_WINDOW && distinctSrcFormats === 1) {
+            srcFormatDeemedStale = true;
+            localStorage.setItem("tide16_srcfmt_stale", "true");
+          }
+        }
+      }
+    }
+
+    const fmt = (srcFormatDeemedStale ? decoderType : (srcFormat || decoderType)) || "—";
+    el("nowDecoder").textContent = fmt;
+    if (srcFormatDeemedStale) {
+      el("nowDecoder").title = "SRC Format appears stale on this unit — showing Decoder Type instead";
+    } else {
+      el("nowDecoder").removeAttribute("title");
+    }
   }
 
   function paintDiracSummary(state) {
@@ -346,5 +468,6 @@
   }
 
   tide16WireHostDrawer(tide);
+  tide16WireThemeToggle();
   tide.connect();
 })();
