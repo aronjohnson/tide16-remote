@@ -133,3 +133,25 @@ sudo systemctl status tide16-remote
 
 Linux doesn't have the same protected-folder behavior as macOS, so you can put
 the folder wherever's convenient.
+
+## iPad / iPhone (WorldWideWeb by The Iconfactory)
+
+If you'd rather not use a Mac, Pi, or any command line at all, [WorldWideWeb](https://apps.apple.com/app/worldwideweb/id1479025241)
+by The Iconfactory is a free/paid app for iPad and iPhone that turns a folder
+on the device into a local web server with a simple point-and-click interface
+— no Terminal, no `launchd`, no permissions to fight. Community member HkoF
+reported using this successfully for the Tide16 Remote app:
+
+1. Install WorldWideWeb from the App Store.
+2. Copy the six app files into a folder on your iPad/iPhone (e.g. via the
+   Files app).
+3. Open WorldWideWeb, select that folder, and start the server.
+4. The app shows you the local URL to open on your phone or any other device
+   on the same network.
+
+The trade-off versus a Mac/Pi setup: the iPad/iPhone and the WorldWideWeb app
+need to stay on and the app needs to stay running (or backgrounded, depending
+on iOS's app-suspension behavior) for the server to keep serving — it's less
+"set it up once and forget forever" than the `launchd`/`systemd` approaches
+above, more "keep this device around and the app active." For some setups
+that's a perfectly reasonable trade for the simplicity.
