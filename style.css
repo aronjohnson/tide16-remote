@@ -108,8 +108,9 @@ a { color: var(--accent); }
   justify-content: space-between;
   padding: 10px 8px 6px 20px;
 }
-.brand { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.2; }
-.brand span { font-weight: 400; color: var(--mute); }
+/* same thin lettering as the volume number */
+.brand { margin: 0; font-size: 25px; font-weight: 300; line-height: 1.2; letter-spacing: -0.03em; white-space: nowrap; }
+.brand span { color: var(--mute); }
 .conn-block { display: flex; align-items: center; }
 .conn-dot { width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--mute); }
 .conn-dot.up { background: var(--ok); }
@@ -397,9 +398,12 @@ svg.ic {
 
 /* ===== small phones and wide screens ===== */
 @media (max-width: 389px) {
+  .brand { font-size: 21px; }
   .vol-db { font-size: 50px; }
 }
-@media (max-width: 339px) {
+@media (max-width: 359px) {
+  .rack-header { padding-left: 14px; }
+  .brand { font-size: 18px; }
   .vol-db { font-size: 42px; }
   .panel { padding-inline: 14px; }
 }
