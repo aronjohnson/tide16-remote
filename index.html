@@ -5,8 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0d0d0f">
-<title>TIDE16 — CONTROL</title>
+<meta name="theme-color" content="#20212c">
+<title>Tide16 Remote</title>
+<script>
+  /* set the saved theme before the page draws, so it doesn't flash */
+  try { if (localStorage.getItem("tide16_theme") === "light") document.documentElement.setAttribute("data-theme", "light"); } catch (e) {}
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -17,160 +21,118 @@
 <div class="chassis">
 
   <div class="sticky-top">
-    <!-- ===== HEADER / CONNECTION STRIP ===== -->
     <header class="rack-header">
-      <div class="brand">
-        <span class="brand-mark">◈</span>
-        <span class="brand-name">TIDE16 — REMOTE</span>
-      </div>
+      <h1 class="brand">Tide16 <span>Remote</span></h1>
       <div class="conn-block">
         <span class="conn-dot" id="connDot"></span>
-        <span class="conn-label" id="connLabel">CONNECTING</span>
-        <button class="gear-btn" id="themeBtn" aria-label="Toggle light/dark theme">◐</button>
-        <button class="gear-btn" id="gearBtn" aria-label="Connection settings">⚙</button>
+        <span class="conn-label" id="connLabel" role="status">Connecting</span>
+        <button type="button" class="gear-btn" id="themeBtn" aria-label="Switch light or dark"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></svg></button>
+        <button type="button" class="gear-btn" id="gearBtn" aria-label="Connection settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.75"/><circle cx="8" cy="17" r="2.75"/></svg></button>
       </div>
     </header>
 
     <div class="host-drawer" id="hostDrawer">
-      <label class="host-label" for="hostInput">TIDE16 ADDRESS</label>
+      <label class="host-label" for="hostInput">Tide16 address</label>
       <div class="host-row">
         <input type="text" id="hostInput" class="host-input" placeholder="minidsp-tide.local" autocapitalize="off" autocorrect="off" spellcheck="false">
-        <button class="host-save" id="hostSave">SET</button>
+        <button type="button" class="host-save" id="hostSave">Set</button>
       </div>
-      <p class="host-hint">Hostname or IP of the Tide16 on your network. Default: minidsp-tide.local</p>
+      <p class="host-hint">Name or IP address on your network. The default is minidsp-tide.local.</p>
     </div>
 
-    <nav class="tabbar">
-      <a href="index.html" class="tab active">CONTROL</a>
-      <a href="status.html" class="tab">STATUS</a>
+    <nav class="tabbar" aria-label="Pages">
+      <a href="index.html" class="tab active" aria-current="page">Control</a>
+      <a href="status.html" class="tab">Status</a>
     </nav>
   </div>
 
   <main class="panel">
 
-    <!-- ===== NOW PLAYING STRIP ===== -->
-    <section class="strip strip-now">
-      <div class="strip-row">
-        <div class="field">
-          <span class="field-label">SOURCE</span>
-          <span class="field-value" id="nowSource">—</span>
-        </div>
-        <div class="field">
-          <span class="field-label">PRESET</span>
-          <span class="field-value" id="nowPreset">—</span>
-        </div>
-      </div>
-      <div class="strip-row strip-row-decoder">
-        <div class="field field-decoder">
-          <span class="field-label">DECODER</span>
-          <span class="field-value small" id="nowDecoder">—</span>
-        </div>
-        <div class="field field-dirac">
-          <span class="field-label">DIRAC</span>
-          <span class="field-value small" id="nowDirac">—</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== VU METER ===== -->
-    <section class="strip strip-meter">
-      <span class="field-label">OUTPUT LEVEL</span>
-      <div class="meter-rack" id="meterRack"><!-- bars injected --></div>
-    </section>
-
-    <!-- ===== VOLUME ===== -->
-    <section class="strip strip-volume">
+    <section class="glass" aria-label="Now playing">
       <div class="vol-readout">
-        <span class="vol-db" id="volDbReadout">—.– dB</span>
-        <button class="mute-btn" id="muteBtn" aria-pressed="false">
-          <span class="mute-glyph">⏻</span> MUTE
+        <span class="vol-db" id="volDbReadout">— <small>dB</small></span>
+        <button type="button" class="mute-btn" id="muteBtn" aria-pressed="false">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z"/><path d="M16 9.500l5 5M21 9.500l-5 5"/></svg><span class="when-live">Mute</span><span class="when-muted">Muted</span>
         </button>
       </div>
+      <div class="meter-rack" id="meterRack" role="img" aria-label="Output levels"><!-- bars injected --></div>
+      <div class="facts">
+        <div><span class="field-label">Source</span><span class="field-value" id="nowSource">—</span></div>
+        <div><span class="field-label">Preset</span><span class="field-value" id="nowPreset">—</span></div>
+        <div><span class="field-label">Decoder</span><span class="field-value" id="nowDecoder">—</span></div>
+        <div><span class="field-label">Dirac</span><span class="field-value" id="nowDirac">—</span></div>
+      </div>
+    </section>
+
+    <section class="strip" aria-label="Volume">
       <div class="vol-slider-row">
-        <button class="vol-nudge-btn" id="volDownBtn" aria-label="Volume down">−</button>
-        <input type="range" id="volSlider" class="vol-slider"
-               min="-60" max="0" step="0.5" value="-30">
-        <button class="vol-nudge-btn" id="volUpBtn" aria-label="Volume up">+</button>
+        <button type="button" class="round-btn" id="volDownBtn" aria-label="Volume down"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+        <input type="range" id="volSlider" class="vol-slider" aria-label="Volume in dB" min="-60" max="0" step="0.5" value="-30">
+        <button type="button" class="round-btn" id="volUpBtn" aria-label="Volume up"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
       </div>
-      <div class="vol-ticks">
-        <span>−60</span><span>−45</span><span>−30</span><span>−15</span><span>0 dB</span>
-      </div>
+      <div class="vol-ticks" aria-hidden="true"><span>−60</span><span>−30</span><span>0 dB</span></div>
     </section>
 
-    <!-- ===== SOURCES ===== -->
     <section class="strip">
-      <span class="field-label">INPUT SOURCE</span>
-      <div class="btn-grid" id="sourceGrid"><!-- injected --></div>
+      <h2 class="strip-title">Input</h2>
+      <div class="btn-grid three" id="sourceGrid"><!-- injected --></div>
     </section>
 
-    <!-- ===== PRESETS ===== -->
     <section class="strip">
-      <span class="field-label">PRESETS</span>
+      <h2 class="strip-title">Presets</h2>
       <div class="btn-grid" id="presetGrid"><!-- injected --></div>
-      <p class="hint-note">More presets will appear here as you add them in Device Console.</p>
     </section>
 
-    <!-- ===== SCENES ===== -->
     <section class="strip">
-      <span class="field-label">SCENES</span>
+      <h2 class="strip-title">Scenes</h2>
       <div class="btn-grid" id="sceneGrid"><!-- injected --></div>
     </section>
 
-    <!-- ===== DIRAC ===== -->
     <section class="strip">
-      <span class="field-label">DIRAC LIVE</span>
+      <h2 class="strip-title">Dirac Live</h2>
       <div class="slot-row">
-        <span class="slot-label">FILTER SLOT</span>
+        <span>Filter slot</span>
         <div class="slot-control">
-          <button class="slot-btn" id="slotDownBtn" aria-label="Previous filter slot">‹</button>
+          <button type="button" class="round-btn" id="slotDownBtn" aria-label="Previous filter slot"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
           <span class="slot-value" id="slotValue">—</span>
-          <button class="slot-btn" id="slotUpBtn" aria-label="Next filter slot">›</button>
+          <button type="button" class="round-btn" id="slotUpBtn" aria-label="Next filter slot"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
         </div>
       </div>
       <div class="dirac-row">
-        <button class="toggle-btn" id="diracEnabled" data-key="enabled">PROCESSING: —</button>
-        <button class="toggle-btn" id="diracGain" data-key="gain">GAIN: —</button>
-        <button class="toggle-btn" id="diracDelay" data-key="delay">DELAY: —</button>
+        <button type="button" class="toggle-btn" id="diracEnabled" data-key="enabled">Processing<small>—</small></button>
+        <button type="button" class="toggle-btn" id="diracGain" data-key="gain">Gain<small>—</small></button>
+        <button type="button" class="toggle-btn" id="diracDelay" data-key="delay">Delay<small>—</small></button>
       </div>
-      <p class="dirac-note" id="diracNote" hidden>
-        Gain/Delay Corr status may be unreliable while Processing is off — try enabling Processing first if toggling has no effect.
-      </p>
+      <p class="dirac-note" id="diracNote" hidden>Gain and Delay may not be reported correctly while Processing is off. If a button does nothing, turn Processing on first.</p>
     </section>
 
-    <!-- ===== BLUETOOTH ===== -->
     <section class="strip">
-      <span class="field-label">BLUETOOTH</span>
+      <h2 class="strip-title">Bluetooth</h2>
       <div class="bt-row">
-        <span class="bt-status" id="btStatus">NOT PAIRED</span>
-        <button class="pair-btn" id="btPairBtn">PAIR</button>
+        <span class="bt-status" id="btStatus">Not paired</span>
+        <button type="button" class="pair-btn" id="btPairBtn">Pair</button>
       </div>
       <div class="bt-track" id="btTrack"></div>
     </section>
 
-    <!-- ===== SYSTEM ===== -->
-    <section class="strip strip-system">
-      <span class="field-label">SYSTEM</span>
+    <section class="strip">
+      <h2 class="strip-title">System</h2>
       <div class="sys-row">
-        <button class="sys-btn" id="rebootBtn">REBOOT</button>
-        <button class="sys-btn danger" id="shutdownBtn">SHUTDOWN</button>
+        <button type="button" class="sys-btn" id="rebootBtn">Reboot</button>
+        <button type="button" class="sys-btn danger" id="shutdownBtn">Shut down</button>
       </div>
     </section>
 
   </main>
 
   <footer class="rack-footer">
-    <span id="ipLabel">—</span>
-    <span class="dot-sep">·</span>
-    <span id="statusLabel">—</span>
-    <a href="https://github.com/rocketale-1/tide16-remote/issues" target="_blank" rel="noopener" class="footer-link">FEEDBACK</a>
-    <span class="dot-sep">·</span>
-    <a href="https://ko-fi.com/rocketale" target="_blank" rel="noopener" class="kofi-link">☕ BUY ME A KO-FI</a>
+    <span><span id="ipLabel">—</span>, <span id="statusLabel">—</span></span>
+    <span>Unofficial remote. Not made or endorsed by miniDSP.</span>
+    <span>Based on <a href="https://github.com/rocketale-1/tide16-remote" target="_blank" rel="noopener">tide16-remote</a> by rocketale</span>
   </footer>
 
 </div>
-
-<div class="toast" id="toast"></div>
-
+<div class="toast" id="toast" role="status"></div>
 <script src="tide.js"></script>
 <script src="control.js"></script>
 <script>

@@ -17,25 +17,25 @@
 
   tide.addEventListener("connecting", () => {
     connDot.className = "conn-dot";
-    connLabel.textContent = "CONNECTING";
+    connLabel.textContent = "Connecting";
   });
   tide.addEventListener("connected", () => {
     connDot.className = "conn-dot up";
-    connLabel.textContent = "ONLINE";
+    connLabel.textContent = "Online";
     loadAll();
   });
   tide.addEventListener("disconnected", () => {
     connDot.className = "conn-dot down";
-    connLabel.textContent = "OFFLINE";
+    connLabel.textContent = "Offline";
   });
   tide.addEventListener("error", () => {
     connDot.className = "conn-dot down";
-    connLabel.textContent = "ERROR";
+    connLabel.textContent = "Error";
   });
 
   function yn(v) {
     const span = document.createElement("span");
-    span.textContent = v ? "YES" : "NO";
+    span.textContent = v ? "Yes" : "No";
     span.className = "v " + (v ? "yes" : "no");
     return span;
   }
@@ -50,8 +50,8 @@
   async function loadCoordinator() {
     try {
       const c = await tide.getCoordinatorStatus();
-      setKV("stCoordinator", (c.data || "").toUpperCase());
-      statusLabel.textContent = (c.data || "").toUpperCase();
+      setKV("stCoordinator", (c.data || "").toLowerCase());
+      statusLabel.textContent = (c.data || "").toLowerCase();
     } catch (e) {}
     try {
       const ip = await tide.getIp();
@@ -66,15 +66,15 @@
     const grid = el("streamGrid");
     grid.innerHTML = "";
     const rows = [
-      ["DECODER TYPE", data.decoder_type],
-      ["STREAM TYPE", data.decoder_stream_type],
-      ["PROC TYPE", data.decoder_stream_proc_type],
-      ["SRC FORMAT", data.decoder_stream_src_format],
-      ["CHANNEL CFG", data.channel_config],
-      ["SAMPLE RATE", data.sample_rate],
-      ["DEC SAMPLE RATE", data.dec_sample_rate],
-      ["SPEAKER MAP", data.speakers_stream_map],
-      ["ANALOG GAIN COMP", data.analog_gain_compensation],
+      ["Decoder type", data.decoder_type],
+      ["Stream type", data.decoder_stream_type],
+      ["Processing type", data.decoder_stream_proc_type],
+      ["Source format", data.decoder_stream_src_format],
+      ["Channels", data.channel_config],
+      ["Sample rate", data.sample_rate],
+      ["Decoder sample rate", data.dec_sample_rate],
+      ["Speaker map", data.speakers_stream_map],
+      ["Analog gain comp.", data.analog_gain_compensation],
     ];
     rows.forEach(([k, v]) => {
       const row = document.createElement("div");
@@ -125,7 +125,7 @@
     const span = document.createElement("span");
     span.id = id;
     span.className = "v " + (val ? "yes" : "no");
-    span.textContent = val ? "YES" : "NO";
+    span.textContent = val ? "Yes" : "No";
     return span;
   }
 
@@ -156,7 +156,7 @@
         row.className = "port-row";
         const pn = document.createElement("span");
         pn.className = "pn";
-        pn.textContent = "OUT " + portNum.padStart(2, "0");
+        pn.textContent = "Output " + portNum;
         const pv = document.createElement("span");
         const assigned = spkData[portNum];
         if (assigned) {
@@ -165,7 +165,7 @@
           pv.textContent = assigned + (custom ? `  (${custom})` : "");
         } else {
           pv.className = "pv pv-off";
-          pv.textContent = "OFF / unassigned";
+          pv.textContent = "Off";
         }
         row.appendChild(pn);
         row.appendChild(pv);
@@ -187,10 +187,10 @@
         cell.className = "meter-cell";
         const idxEl = document.createElement("span");
         idxEl.className = "mc-idx";
-        idxEl.textContent = "OUT " + String(c.index).padStart(2, "0");
+        idxEl.textContent = "Out " + c.index;
         const valEl = document.createElement("span");
         valEl.className = "mc-val";
-        valEl.textContent = (c.val <= -120 ? "-∞" : c.val.toFixed(1));
+        valEl.textContent = (c.val <= -120 ? "−∞" : c.val.toFixed(1).replace("-", "−"));
         cell.appendChild(idxEl);
         cell.appendChild(valEl);
         table.appendChild(cell);
@@ -270,7 +270,7 @@
     loadSpeakers();
     loadBluetooth();
     pollMeterTable();
-    logLine("connected — status page live");
+    logLine("connected");
   }
 
   tide16WireHostDrawer(tide);

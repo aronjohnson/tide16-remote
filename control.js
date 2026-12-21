@@ -27,26 +27,32 @@
 
   tide.addEventListener("connecting", () => {
     connDot.className = "conn-dot";
-    connLabel.textContent = "CONNECTING";
+    connLabel.textContent = "Connecting";
   });
   tide.addEventListener("connected", () => {
     connDot.className = "conn-dot up";
-    connLabel.textContent = "ONLINE";
+    connLabel.textContent = "Online";
     refreshAll();
   });
   tide.addEventListener("disconnected", () => {
     connDot.className = "conn-dot down";
-    connLabel.textContent = "OFFLINE";
+    connLabel.textContent = "Offline";
   });
   tide.addEventListener("error", () => {
     connDot.className = "conn-dot down";
-    connLabel.textContent = "ERROR";
+    connLabel.textContent = "Error";
   });
 
   /* ---------- source names / grid ---------- */
 
   const SOURCE_ORDER = ["hdmi1", "hdmi2", "hdmi3", "arc_earc", "spdif1", "spdif2",
                          "toslink1", "toslink2", "xlr", "rca", "usb", "bluetooth"];
+
+  // Shown when the Tide16 has no name set for an input
+  const SOURCE_LABELS = { hdmi1: "HDMI 1", hdmi2: "HDMI 2", hdmi3: "HDMI 3", arc_earc: "eARC",
+                          spdif1: "S/PDIF 1", spdif2: "S/PDIF 2", toslink1: "Optical 1", toslink2: "Optical 2",
+                          xlr: "XLR", rca: "RCA", usb: "USB", bluetooth: "Bluetooth" };
+  const sourceLabel = (id) => sourceNames[id] || SOURCE_LABELS[id] || id;
 
   let sourceNames = {};
   let hiddenSources = {};
@@ -57,9 +63,10 @@
     grid.innerHTML = "";
     SOURCE_ORDER.forEach((id) => {
       if (hiddenSources[id]) return;
-      const name = sourceNames[id] || id.toUpperCase();
+      const name = sourceLabel(id);
       const btn = document.createElement("button");
       btn.className = "pill-btn" + (id === currentSource ? " active" : "");
+      btn.setAttribute("aria-pressed", String(id === currentSource));
       btn.innerHTML = `<span>${name}</span>`;
       btn.addEventListener("click", async () => {
         try {
@@ -76,14 +83,17 @@
   /* ---------- presets ---------- */
 
   let currentPresetIndex = null;
+  let presetList = [];
 
   function renderPresetGrid(presets) {
+    presetList = presets;
     const grid = el("presetGrid");
     grid.innerHTML = "";
     presets.forEach((p) => {
       const btn = document.createElement("button");
       const isActive = String(p.id) === String(currentPresetIndex);
       btn.className = "pill-btn" + (isActive ? " active" : "");
+      btn.setAttribute("aria-pressed", String(isActive));
       btn.innerHTML = `<span>${p.name || "Preset " + p.id}</span><span class="idx">${p.id}</span>`;
       btn.addEventListener("click", async () => {
         try {
@@ -106,7 +116,7 @@
     if (keys.length === 0) {
       const empty = document.createElement("p");
       empty.className = "empty-note";
-      empty.textContent = "No scenes yet — add one in Device Console.";
+      empty.textContent = "No scenes yet. Add one in Device Console.";
       grid.appendChild(empty);
       return;
     }
@@ -114,7 +124,7 @@
       const scene = scenes[key];
       const btn = document.createElement("button");
       btn.className = "pill-btn";
-      const label = sourceNames[scene.source] || scene.source || ("Scene " + key);
+      const label = scene.source ? sourceLabel(scene.source) : "Scene " + key;
       btn.innerHTML = `<span>${label}</span><span class="idx">${key}</span>`;
       btn.addEventListener("click", async () => {
         try {
@@ -138,8 +148,13 @@
   let sliderDragging = false;
   let sendDebounceTimer = null;
 
+  function showVolume(db) {
+    const text = db <= -60 ? "−∞" : db.toFixed(1).replace("-", "−");
+    volDbReadout.innerHTML = `${text} <small>dB</small>`;
+  }
+
   function paintVolume(db) {
-    volDbReadout.textContent = (db <= -60 ? "-∞" : db.toFixed(1)) + " dB";
+    showVolume(db);
     if (!sliderDragging) volSlider.value = String(db);
   }
 
@@ -158,7 +173,7 @@
   volSlider.addEventListener("input", () => {
     sliderDragging = true;
     const val = parseFloat(volSlider.value);
-    volDbReadout.textContent = (val <= -60 ? "-∞" : val.toFixed(1)) + " dB";
+    showVolume(val);
     clearTimeout(sendDebounceTimer);
     sendDebounceTimer = setTimeout(() => sendVolume(val), 120);
   });
@@ -173,7 +188,7 @@
     const current = parseFloat(volSlider.value);
     const next = Math.max(-60, Math.min(0, current + deltaDb));
     volSlider.value = String(next);
-    volDbReadout.textContent = (next <= -60 ? "-∞" : next.toFixed(1)) + " dB";
+    showVolume(next);
     sendVolume(next);
   }
   if (volDownBtn) volDownBtn.addEventListener("click", () => nudgeVolume(-0.5));
@@ -196,9 +211,9 @@
     delay: el("diracDelay"),
   };
   const diracLabels = {
-    enabled: "PROCESSING",
-    gain: "GAIN",
-    delay: "DELAY",
+    enabled: "Processing",
+    gain: "Gain",
+    delay: "Delay",
   };
 
   let currentSlot = null;
@@ -212,7 +227,8 @@
       const btn = diracButtons[k];
       const isOn = !!state[k];
       btn.classList.toggle("on", isOn);
-      btn.textContent = `${diracLabels[k]}: ${isOn ? "ON" : "OFF"}`;
+      btn.innerHTML = `${diracLabels[k]}<small>${isOn ? "On" : "Off"}</small>`;
+      btn.setAttribute("aria-pressed", String(isOn));
       if (k !== "enabled") {
         btn.classList.toggle("uncertain", !processingOn);
       }
@@ -269,11 +285,11 @@
 
   function paintBluetooth(data) {
     const statusEl = el("btStatus");
-    statusEl.textContent = data.paired ? "PAIRED" : "NOT PAIRED";
+    statusEl.textContent = data.paired ? "Paired" : "Not paired";
     statusEl.classList.toggle("paired", !!data.paired);
     const track = el("btTrack");
     if (data.music && data.music.playing) {
-      track.textContent = `${data.music.title || "—"} — ${data.music.artist || "—"}`;
+      track.textContent = `${data.music.title || "Unknown title"}, ${data.music.artist || "unknown artist"}`;
     } else {
       track.textContent = "";
     }
@@ -318,13 +334,14 @@
 
   function paintNowSource(id) {
     currentSource = id;
-    el("nowSource").textContent = sourceNames[id] || id || "—";
+    el("nowSource").textContent = id ? sourceLabel(id) : "—";
     renderSourceGrid();
   }
 
   function paintNowPreset(index, name) {
     currentPresetIndex = index;
     el("nowPreset").textContent = name || ("#" + index);
+    renderPresetGrid(presetList); // move the highlight to the new preset
   }
 
   // Self-detecting staleness check for decoder_stream_src_format.
@@ -376,7 +393,7 @@
   }
 
   function paintDiracSummary(state) {
-    el("nowDirac").textContent = state.enabled ? `SLOT ${state.selected_slot}` : "BYPASSED";
+    el("nowDirac").textContent = state.enabled ? `Slot ${state.selected_slot}` : "Bypassed";
   }
 
   /* ---------- notifications (live sync) ---------- */
@@ -396,7 +413,7 @@
     renderSourceGrid();
   });
   tide.addEventListener("notif:coordinator_status", (e) => {
-    statusLabel.textContent = e.detail.value.toUpperCase();
+    statusLabel.textContent = e.detail.value.toLowerCase();
   });
 
   /* ---------- system buttons ---------- */
@@ -445,7 +462,7 @@
       paintStream(stream.data || {});
 
       const coord = await tide.getCoordinatorStatus();
-      statusLabel.textContent = (coord.data || "").toUpperCase();
+      statusLabel.textContent = (coord.data || "").toLowerCase();
     } catch (e) {
       toast("Some data failed to load", true);
     }

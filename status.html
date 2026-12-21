@@ -5,8 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0d0d0f">
-<title>TIDE16 — STATUS</title>
+<meta name="theme-color" content="#20212c">
+<title>Tide16 Remote: status</title>
+<script>
+  /* set the saved theme before the page draws, so it doesn't flash */
+  try { if (localStorage.getItem("tide16_theme") === "light") document.documentElement.setAttribute("data-theme", "light"); } catch (e) {}
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -18,101 +22,91 @@
 
   <div class="sticky-top">
     <header class="rack-header">
-      <div class="brand">
-        <span class="brand-mark">◈</span>
-        <span class="brand-name">TIDE16 — REMOTE</span>
-      </div>
+      <h1 class="brand">Tide16 <span>Remote</span></h1>
       <div class="conn-block">
         <span class="conn-dot" id="connDot"></span>
-        <span class="conn-label" id="connLabel">CONNECTING</span>
-        <button class="gear-btn" id="themeBtn" aria-label="Toggle light/dark theme">◐</button>
-        <button class="gear-btn" id="gearBtn" aria-label="Connection settings">⚙</button>
+        <span class="conn-label" id="connLabel" role="status">Connecting</span>
+        <button type="button" class="gear-btn" id="themeBtn" aria-label="Switch light or dark"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></svg></button>
+        <button type="button" class="gear-btn" id="gearBtn" aria-label="Connection settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.75"/><circle cx="8" cy="17" r="2.75"/></svg></button>
       </div>
     </header>
 
     <div class="host-drawer" id="hostDrawer">
-      <label class="host-label" for="hostInput">TIDE16 ADDRESS</label>
+      <label class="host-label" for="hostInput">Tide16 address</label>
       <div class="host-row">
         <input type="text" id="hostInput" class="host-input" placeholder="minidsp-tide.local" autocapitalize="off" autocorrect="off" spellcheck="false">
-        <button class="host-save" id="hostSave">SET</button>
+        <button type="button" class="host-save" id="hostSave">Set</button>
       </div>
-      <p class="host-hint">Hostname or IP of the Tide16 on your network. Default: minidsp-tide.local</p>
+      <p class="host-hint">Name or IP address on your network. The default is minidsp-tide.local.</p>
     </div>
 
-    <nav class="tabbar">
-      <a href="index.html" class="tab">CONTROL</a>
-      <a href="status.html" class="tab active">STATUS</a>
+    <nav class="tabbar" aria-label="Pages">
+      <a href="index.html" class="tab">Control</a>
+      <a href="status.html" class="tab active" aria-current="page">Status</a>
     </nav>
   </div>
 
   <main class="panel">
 
     <section class="strip">
-      <span class="field-label">COORDINATOR</span>
+      <h2 class="strip-title">Unit</h2>
       <div class="kv-grid">
-        <div class="kv"><span class="k">STATE</span><span class="v" id="stCoordinator">—</span></div>
-        <div class="kv"><span class="k">IP (WIRED)</span><span class="v" id="stIp">—</span></div>
+        <div class="kv"><span class="k">State</span><span class="v" id="stCoordinator">—</span></div>
+        <div class="kv"><span class="k">Wired IP</span><span class="v" id="stIp">—</span></div>
       </div>
     </section>
 
     <section class="strip">
-      <span class="field-label">STREAM &amp; DECODER</span>
-      <div class="kv-grid" id="streamGrid">
-        <!-- injected -->
-      </div>
+      <h2 class="strip-title">Stream and decoder</h2>
+      <div class="kv-grid" id="streamGrid"><!-- injected --></div>
     </section>
 
     <section class="strip">
-      <span class="field-label">DIRAC LIVE</span>
+      <h2 class="strip-title">Dirac Live</h2>
       <div class="kv-grid">
-        <div class="kv"><span class="k">FILTER SLOT</span><span class="v" id="stDiracSlot">—</span></div>
-        <div class="kv"><span class="k">PROCESSING</span><span class="v" id="stDiracEnabled">—</span></div>
-        <div class="kv"><span class="k">GAIN CORR.</span><span class="v" id="stDiracGain">—</span></div>
-        <div class="kv"><span class="k">DELAY CORR.</span><span class="v" id="stDiracDelay">—</span></div>
-        <div class="kv"><span class="k">MEASURING</span><span class="v" id="stDiracMeasuring">—</span></div>
+        <div class="kv"><span class="k">Filter slot</span><span class="v" id="stDiracSlot">—</span></div>
+        <div class="kv"><span class="k">Processing</span><span class="v" id="stDiracEnabled">—</span></div>
+        <div class="kv"><span class="k">Gain correction</span><span class="v" id="stDiracGain">—</span></div>
+        <div class="kv"><span class="k">Delay correction</span><span class="v" id="stDiracDelay">—</span></div>
+        <div class="kv"><span class="k">Measuring</span><span class="v" id="stDiracMeasuring">—</span></div>
       </div>
-      <p class="dirac-note" id="stDiracNote" hidden>
-        Gain/Delay Corr may be unreliable while Processing is off.
-      </p>
+      <p class="dirac-note" id="stDiracNote" hidden>Gain and Delay may not be reported correctly while Processing is off.</p>
     </section>
 
     <section class="strip">
-      <span class="field-label">SPEAKER LAYOUT</span>
+      <h2 class="strip-title">Speaker layout</h2>
       <div class="kv-grid">
-        <div class="kv"><span class="k">CONFIGURATION</span><span class="v" id="stSpeakerConfig">—</span></div>
+        <div class="kv"><span class="k">Configuration</span><span class="v" id="stSpeakerConfig">—</span></div>
       </div>
       <div class="port-table" id="portTable"><!-- injected --></div>
     </section>
 
     <section class="strip">
-      <span class="field-label">OUTPUT METERING (dB)</span>
-      <div class="meter-table" id="meterTable"><!-- injected --></div>
+      <h2 class="strip-title">Output levels (dB)</h2>
+      <div class="meter-table" id="meterTable"></div>
     </section>
 
     <section class="strip">
-      <span class="field-label">BLUETOOTH</span>
+      <h2 class="strip-title">Bluetooth</h2>
       <div class="kv-grid">
-        <div class="kv"><span class="k">PAIRED</span><span class="v" id="stBtPaired">—</span></div>
-        <div class="kv"><span class="k">PLAYING</span><span class="v" id="stBtPlaying">—</span></div>
-        <div class="kv"><span class="k">TITLE</span><span class="v" id="stBtTitle">—</span></div>
-        <div class="kv"><span class="k">ARTIST</span><span class="v" id="stBtArtist">—</span></div>
+        <div class="kv"><span class="k">Paired</span><span class="v" id="stBtPaired">—</span></div>
+        <div class="kv"><span class="k">Playing</span><span class="v" id="stBtPlaying">—</span></div>
+        <div class="kv"><span class="k">Title</span><span class="v" id="stBtTitle">—</span></div>
+        <div class="kv"><span class="k">Artist</span><span class="v" id="stBtArtist">—</span></div>
       </div>
     </section>
 
     <section class="strip">
-      <span class="field-label">RAW EVENT LOG</span>
+      <h2 class="strip-title">Event log</h2>
       <div class="log" id="eventLog"></div>
     </section>
 
   </main>
 
   <footer class="rack-footer">
-    <span id="ipLabel">—</span>
-    <span class="dot-sep">·</span>
-    <span id="statusLabel">—</span>
-    <a href="https://github.com/rocketale-1/tide16-remote/issues" target="_blank" rel="noopener" class="footer-link">FEEDBACK</a>
-    <span class="dot-sep">·</span>
-    <a href="https://ko-fi.com/rocketale" target="_blank" rel="noopener" class="kofi-link">☕ BUY ME A KO-FI</a>
+    <span><span id="ipLabel">—</span>, <span id="statusLabel">—</span></span>
+    <span>Unofficial remote. Not made or endorsed by miniDSP.</span>
+    <span>Based on <a href="https://github.com/rocketale-1/tide16-remote" target="_blank" rel="noopener">tide16-remote</a> by rocketale</span>
   </footer>
 
 </div>

@@ -5,11 +5,11 @@
 "use strict";
 
 const PREFIX = "tide16-remote-";
-const CACHE = PREFIX + "v1";
+const CACHE = PREFIX + "v2";
 const FILES = [
   "index.html", "status.html", "style.css",
   "tide.js", "control.js", "status.js",
-  "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
+  "manifest.webmanifest", "fonts/open-sans.woff2", "icons/icon-192.png", "icons/icon-512.png",
 ];
 
 self.addEventListener("install", (event) => {

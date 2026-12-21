@@ -210,9 +210,15 @@
   global.tide16WireHostDrawer = wireHostDrawer;
 
   /* ---------- theme toggle (shared, persisted) ---------- */
+  function paintBrowserBar() {
+    const light = document.documentElement.getAttribute("data-theme") === "light";
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", light ? "#c9cbda" : "#20212c");
+  }
   function applyStoredTheme() {
     const saved = localStorage.getItem("tide16_theme");
     if (saved === "light") document.documentElement.setAttribute("data-theme", "light");
+    paintBrowserBar();
   }
   function wireThemeToggle() {
     document.addEventListener("DOMContentLoaded", () => {
@@ -228,6 +234,7 @@
           document.documentElement.setAttribute("data-theme", "light");
           localStorage.setItem("tide16_theme", "light");
         }
+        paintBrowserBar();
       });
     });
   }
